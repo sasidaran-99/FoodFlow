@@ -68,7 +68,7 @@ $successCount = 0
 $rateLimitedCount = 0
 for ($i = 0; $i -lt 6; $i++) {
     try {
-        $resp = Invoke-WebRequest -Uri "$GATEWAY_URL/api/auth/login" -Method Post -Body $loginBody -ContentType "application/json"
+        $resp = Invoke-WebRequest -Uri "$GATEWAY_URL/api/auth/login" -Method Post -Body $loginBody -ContentType "application/json" -UseBasicParsing
         if ($resp.StatusCode -eq 200) { $successCount++ }
     } catch {
         if ($_.Exception.Response.StatusCode -eq 429) {

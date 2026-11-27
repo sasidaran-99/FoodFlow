@@ -6,7 +6,8 @@
 [CmdletBinding()]
 param (
     [int]$TimeoutSeconds = 120,
-    [switch]$ForceRestart
+    [switch]$ForceRestart,
+    [switch]$KeepAlive
 )
 
 $ErrorActionPreference = "Stop"
@@ -281,6 +282,16 @@ if ($allUp) {
     Write-Host "[SUCCESS] All FoodFlow microservices are UP and healthy!" -ForegroundColor Green
     Write-Host "API Gateway entry point: http://localhost:$gatewayPort" -ForegroundColor Cyan
     Write-Host "Frontend web application: http://localhost:3000" -ForegroundColor Cyan
+    if ($KeepAlive) {
+        Write-Host "Running in keep-alive mode. Monitoring service processes..." -ForegroundColor Cyan
+        $processes = $processMap.Values | Where-Object { $_ -and -not $_.HasExited }
+        if ($processes) {
+            $pids = $processes | ForEach-Object { $_.Id }
+            Wait-Process -Id $pids
+        } else {
+            while ($true) { Start-Sleep -Seconds 30 }
+        }
+    }
 } else {
     Write-Host "[WARNING] Some services failed to start. Check logs in the 'logs/' folder." -ForegroundColor Yellow
 }
